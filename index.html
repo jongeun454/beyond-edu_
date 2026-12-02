@@ -102,6 +102,22 @@
   #intl{scroll-margin-top:70px}
   .warn{background:#1A1B1F;border:1px solid var(--line2);border-radius:14px;padding:16px 18px;font-size:14.5px;color:var(--t);margin-top:10px}
   .warn b{color:var(--h)}
+.form{display:grid;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:20px 18px}
+.form label{display:grid;gap:7px;color:var(--h);font-size:13.5px;font-weight:700}
+.form input:not([type=checkbox]),.form select{width:100%;background:#0A0B0D;border:1px solid var(--line2);border-radius:10px;color:var(--h);font:inherit;font-size:16px;font-weight:500;padding:12px 14px;outline:none;-webkit-appearance:none;appearance:none}
+.form select{background-image:linear-gradient(45deg,transparent 50%,var(--s) 50%),linear-gradient(135deg,var(--s) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.form select option{background:#121316;color:var(--h)}
+.form input::placeholder{color:var(--s2)}
+.form input:focus,.form select:focus{border-color:var(--lime)}
+.form .agree{display:flex;gap:9px;align-items:flex-start;font-weight:500;color:var(--s);font-size:12.5px;line-height:1.55}
+.form .agree input{margin:3px 0 0;width:16px;height:16px;flex:0 0 16px;accent-color:var(--lime)}
+.form .btn{border:0;cursor:pointer;font-family:inherit}
+.ferr{color:#FF8A8A;font-size:13px;margin:0}
+.ferr:empty{display:none}
+.pcbox{margin-top:12px;text-align:left;background:var(--limebg);border:1px solid var(--limeline);border-radius:14px;padding:16px}
+.pcbox p{margin:0 0 10px;font-size:14px;color:var(--h)}
+.pcbox textarea{width:100%;height:120px;background:#0A0B0D;color:var(--h);border:1px solid var(--line2);border-radius:10px;padding:12px;font:inherit;font-size:14px;resize:none}
+.pcbox .btn{margin-top:10px;border:0;cursor:pointer;font-family:inherit;font-size:14px;padding:12px 16px}
 </style>
 </head>
 <body>
@@ -222,10 +238,40 @@
     </div>
   </section>
 
-  <div class="final">
+  <div class="final" id="apply">
     <h2>내 학력으로<br><em>몇 학기 걸릴까요?</em></h2>
-    <p>목표 대학과 현재 학력만 알려주시면 무료로 계획을 짜 드려요.</p>
-    <a class="btn lg" href="https://naver.me/G3vT3TtM" target="_blank" rel="noopener">무료 상담 신청하기</a>
+    <p>아래 내용을 남겨 주시면 상담 가능한 시간에 연락드려요.</p>
+    <form id="cform" class="form" novalidate>
+      <label>이름<input name="name" autocomplete="name" placeholder="홍길동"></label>
+      <label>최종학력<select name="edu">
+        <option value="">선택해 주세요</option>
+        <option>고등학교 졸업(예정)</option>
+        <option>검정고시 합격(예정)</option>
+        <option>해외 고교·국제학교</option>
+        <option>전문대 재학·졸업</option>
+        <option>4년제 재학·중퇴</option>
+        <option>4년제 졸업</option>
+        <option>기타</option>
+      </select></label>
+      <label>전화번호<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
+      <label>상담 가능 시간<select name="time">
+        <option value="">선택해 주세요</option>
+        <option>평일 오전 (9~12시)</option>
+        <option>평일 오후 (12~18시)</option>
+        <option>평일 저녁 (18~21시)</option>
+        <option>주말</option>
+        <option>아무 때나 괜찮아요</option>
+      </select></label>
+      <label class="agree"><input type="checkbox" name="agree"><span>상담 안내를 위해 이름·최종학력·전화번호·상담 가능 시간을 수집·이용하는 데 동의해요.</span></label>
+      <p class="ferr" id="ferr"></p>
+      <button class="btn lg" type="submit">💬 문자로 무료 상담 신청하기</button>
+    </form>
+    <p class="note">버튼을 누르면 입력한 내용이 담긴 문자 창이 열려요. 전송만 눌러 주세요.</p>
+    <div class="pcbox" id="pcbox" hidden>
+      <p>PC에서는 문자 창이 열리지 않아요. 아래 내용을 복사해 <b>010-7325-0366</b>으로 보내 주세요.</p>
+      <textarea readonly></textarea>
+      <button class="btn" type="button" id="pccopy">내용 복사하기</button>
+    </div>
   </div>
 </div>
 
@@ -233,5 +279,31 @@
   <p><b>이종은 컨설턴트</b><br>010-7325-0366</p>
   <a class="btn" href="tel:01073250366">📞 무료 상담 전화</a>
 </div></div>
+<script>
+(function(){
+  var f=document.getElementById('cform'),err=document.getElementById('ferr'),pc=document.getElementById('pcbox'),TO='01073250366';
+  function show(m){err.textContent=m;}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=f.name.value.trim(),edu=f.edu.value,ph=f.phone.value.replace(/[^0-9]/g,''),tm=f.time.value;
+    if(!n)return show('이름을 입력해 주세요.');
+    if(!edu)return show('최종학력을 선택해 주세요.');
+    if(!/^01[0-9]{8,9}$/.test(ph))return show('전화번호를 정확히 입력해 주세요.');
+    if(!tm)return show('상담 가능 시간을 선택해 주세요.');
+    if(!f.agree.checked)return show('개인정보 수집·이용에 동의해 주세요.');
+    show('');
+    var p=ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    var body='[학점은행제 편입 무료상담 신청]\n이름: '+n+'\n최종학력: '+edu+'\n전화번호: '+p+'\n상담가능시간: '+tm;
+    var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),mob=ios||/Android/i.test(ua);
+    if(mob){location.href='sms:'+TO+(ios?'&':'?')+'body='+encodeURIComponent(body);}
+    else{pc.hidden=false;pc.querySelector('textarea').value=body;pc.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+  document.getElementById('pccopy').addEventListener('click',function(){
+    var ta=pc.querySelector('textarea');ta.select();
+    if(navigator.clipboard){navigator.clipboard.writeText(ta.value);}else{document.execCommand('copy');}
+    this.textContent='복사했어요';
+  });
+})();
+</script>
 </body>
 </html>
